@@ -17,13 +17,14 @@ Chaque app a son `CLAUDE.md`, chargé quand on y travaille. Règles à portée :
 - Plateformes testées : iOS et Android dès le premier écran
 - Quota CI : à adapter au compte GitHub du produit
 - Langues : anglais et arabe (`apps/mobile/src/translations`)
-- Décisions : issue `decision`, puis `PRODUCT.md` réécrit à l'état nouveau
+- Décisions : `PRODUCT.md › Décisions` réécrit en place, commit `docs(produit)` ; projet client : voir skill `backlog`
+- Type : produit
 - Tokens : `packages/ui/src/tokens.css` ↔ planche `Design system`
 
 ## Où lire quoi
 
 Chaque information vit à un seul endroit ; on la réécrit à l'état nouveau, sans amendement.
-- **Produit** (pour qui, V1, contraintes, dépendances externes) : `PRODUCT.md`, une page. Pas de `docs/`, PRD ni spec : la vérité durable est le code, ses tests et ses migrations.
+- **Produit** (pour qui, V1, règles, décisions difficiles à défaire, contraintes) : `PRODUCT.md`, 150 lignes au plus. Pas de `docs/`, PRD ni spec : la vérité durable est le code, ses tests et ses migrations.
 - **Backlog, US, bugs, décisions, changements client** : GitHub Issues via `gh`, seule source. Une issue fermée ne se réécrit pas ; l'issue est mise à jour avant le code.
 - **Interface** : un seul document Claude Design (clé `Maquette` de `## Projet`).
 - **Sortie** : `apps/mobile/RELEASE.md`. **Licences** : `THIRD_PARTY.md`.
