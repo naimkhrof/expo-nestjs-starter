@@ -8,18 +8,27 @@ Monorepo pnpm/Turborepo :
 
 Chaque app a son `CLAUDE.md`, chargé quand on y travaille. Règles à portée : `.claude/rules/`.
 
+## Projet
+
+- Branche d'intégration : `main`
+- Référence produit : `PRODUCT.md`
+- Maquette : lien dans `PRODUCT.md` › Design
+- Vérifier : `pnpm check`
+- Plateformes testées : iOS et Android dès le premier écran
+- Quota CI : à adapter au compte GitHub du produit
+
 ## Où lire quoi
 
 Chaque information vit à un seul endroit ; on la réécrit à l'état nouveau, sans amendement.
 - **Produit** (pour qui, V1, contraintes, dépendances externes) : `PRODUCT.md`, une page. Pas de `docs/`, PRD ni spec : la vérité durable est le code, ses tests et ses migrations.
 - **Backlog, US, bugs, décisions, changements client** : GitHub Issues via `gh`, seule source. Une issue fermée ne se réécrit pas ; l'issue est mise à jour avant le code.
-- **Interface** : un seul document Claude Design, lien dans `PRODUCT.md` › Design. Tokens dans le code : `packages/ui/src/tokens.css` ; une valeur qui change se modifie sur la planche et dans ce fichier ensemble.
+- **Interface** : un seul document Claude Design (clé `Maquette` de `## Projet`). Tokens dans le code : `packages/ui/src/tokens.css` ; une valeur qui change se modifie sur la planche et dans ce fichier ensemble.
 - **Sortie** : `apps/mobile/RELEASE.md`. **Licences** : `THIRD_PARTY.md`.
 - **Procédures** : skills `story`, `backlog`, `design` (plugin `workflow`) ; `generate` puis `nestjs-best-practices` (ressource CRUD de l'API) ; `turborepo`.
 
 ## Routage (label → à charger)
 
-| Label | Lire ou invoquer |
+| label | lire ou invoquer |
 | --- | --- |
 | `epic`, `epic:<nom>` | l'epic, ses sous-issues dans l'ordre, `PRODUCT.md` |
 | `story`, `us` | `PRODUCT.md`, la planche citée dans l'issue |
@@ -32,7 +41,7 @@ Chaque information vit à un seul endroit ; on la réécrit à l'état nouveau, 
 ## Méthode
 
 - Cadrage avant tout code (skill `backlog`). Un epic à la fois ; un pack d'US = une session (`/story epic <n> [pack <k>]`).
-- Branche d'intégration : `main`. Un seul push en fin de session.
+- Un seul push en fin de session.
 
 ## Conventions
 
@@ -44,20 +53,16 @@ Chaque information vit à un seul endroit ; on la réécrit à l'état nouveau, 
 - Réutiliser `packages/ui`, les tokens et le client Axios/TanStack Query ; nouvelle persistance : skill `generate` (relational), en gardant domaines, repositories et mappers Brocoders.
 - Design : aucun écran codé sans planche validée, éditée en place avant le code ; jamais de planche par US.
 
-## Plateformes
-
-iOS et Android testés dès le premier écran, dans chaque langue ; un produit peut l'écrire autrement dans son `CLAUDE.md`.
-
 ## Commandes
 
-- **Vérifier** : `pnpm check` (typecheck et lint en parallèle, puis les tests, plus le lint des instructions) ; `pnpm test:db` (migrations sur base jetable) ; `pnpm build` (bundles et API, sans build natif) ; `pnpm expo:doctor` ; `pnpm test:starter`.
+- **Vérifier** (clé `Vérifier` de `## Projet`) : typecheck et lint en parallèle, puis les tests, plus le lint des instructions ; `pnpm test:db` (migrations sur base jetable) ; `pnpm build` (bundles et API, sans build natif) ; `pnpm expo:doctor` ; `pnpm test:starter`.
 - **Une app** : `pnpm --filter @starter/{mobile,api,backoffice} …`.
 - **Base** : `pnpm db:up`, `pnpm db:migrate`, `pnpm db:backup`.
 - `pnpm starter:init` précède `pnpm setup:env`.
 
 ## CI
 
-Un projet issu du starter est en général privé : adapter ici son quota de minutes Actions. `ci.yml` s'exécute sur le dernier commit poussé ; son `paths-ignore` saute les pushs qui ne touchent que des `.md`, `CLAUDE.md`, `.claude/` ou les modèles d'issue.
+Un projet issu du starter est en général privé (quota : clé `Quota CI` de `## Projet`). `ci.yml` s'exécute sur le dernier commit poussé ; son `paths-ignore` saute les pushs qui ne touchent que des `.md`, `CLAUDE.md`, `.claude/` ou les modèles d'issue.
 
 ## Pièges
 

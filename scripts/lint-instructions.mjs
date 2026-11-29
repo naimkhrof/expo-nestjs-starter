@@ -60,6 +60,52 @@ for (const f of claudeMds) {
   if (!isRoot && n > 80) err(f, 1, `CLAUDE.md d'app trop long (${n} lignes, max 80)`);
 }
 
+// Contrat entre le plugin et le CLAUDE.md racine : sections `## Projet` et `## Routage`.
+const CONTRACT_KEYS = [
+  "Branche d'intégration",
+  'Référence produit',
+  'Maquette',
+  'Vérifier',
+  'Plateformes testées',
+  'Quota CI',
+];
+const rootMd = claudeMds.find((f) => rel(f) === 'CLAUDE.md');
+if (rootMd) {
+  const l = lines(rootMd);
+  const section = (title) => {
+    const start = l.findIndex((x) => x.trim().startsWith(`## ${title}`));
+    if (start < 0) return null;
+    let end = l.findIndex((x, i) => i > start && /^## /.test(x));
+    if (end < 0) end = l.length;
+    return { start, end };
+  };
+  const projet = section('Projet');
+  if (!projet) err(rootMd, 1, 'section `## Projet` manquante');
+  else {
+    for (const key of CONTRACT_KEYS) {
+      const re = new RegExp(`^\\s*-\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*:\\s*(.*)$`);
+      let found = null;
+      for (let i = projet.start + 1; i < projet.end; i++) {
+        const m = re.exec(l[i]);
+        if (m) {
+          found = { line: i + 1, value: m[1].trim() };
+          break;
+        }
+      }
+      if (!found) err(rootMd, projet.start + 1, `clé « ${key} » manquante dans \`## Projet\``);
+      else if (!found.value) err(rootMd, found.line, `clé « ${key} » sans valeur`);
+    }
+  }
+  const routage = section('Routage');
+  if (!routage) err(rootMd, 1, 'section `## Routage` manquante');
+  else {
+    const rows = l
+      .slice(routage.start + 1, routage.end)
+      .filter((x) => /^\s*\|/.test(x) && !/^\s*\|[\s|:-]+$/.test(x));
+    if (rows.length < 2) err(rootMd, routage.start + 1, 'table de routage sans ligne');
+  }
+}
+
 for (const f of [...claudeMds, ...rules, ...skills]) {
   lines(f).forEach((l, i) => {
     if (l.includes('/Users/')) err(f, i + 1, 'chemin absolu /Users/ interdit');
