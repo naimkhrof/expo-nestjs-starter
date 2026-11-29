@@ -68,6 +68,9 @@ const CONTRACT_KEYS = [
   'Vérifier',
   'Plateformes testées',
   'Quota CI',
+  'Langues',
+  'Décisions',
+  'Tokens',
 ];
 const rootMd = claudeMds.find((f) => rel(f) === 'CLAUDE.md');
 if (rootMd) {
