@@ -6,7 +6,6 @@ Ce starter extrait le socle technique du projet Dhikr, révision locale `625566c
 - API : [Brocoders NestJS boilerplate](https://github.com/brocoders/nestjs-boilerplate), révision `9620f159eefe38f47747d02ab162852367c5472c`. Licence et README upstream conservés dans `apps/api/`.
 - Skills Claude Code adaptés au starter (périmètre, conventions du monorepo), licences upstream conservées dans leurs dossiers lorsqu’elles existent :
   - `expo-design-system`, `expo-router`, `expo-data-fetching`, `expo-animation`, `expo-dev-client` : [expo/skills](https://github.com/expo/skills) `8a0dc4fa57ae345923c357e1451cbcd8b6f2a7db` ;
-  - `turborepo` : [vercel/turborepo](https://github.com/vercel/turborepo) `20a88e67579e46eddb9f91bd3845521735e4f24e` ;
   - `nestjs-best-practices` : [kadajett/agent-nestjs-skills](https://github.com/kadajett/agent-nestjs-skills) `3986e0cede33958e000f959031cbee0cd83c2941` ;
   - `assistant-ui-native` : [assistant-ui/skills](https://github.com/assistant-ui/skills) `b0609e66baff7e19f21053d5492464dcc22ec9c3` ;
   - `generate` : [brocoders/nestjs-boilerplate](https://github.com/brocoders/nestjs-boilerplate) `9620f159eefe38f47747d02ab162852367c5472c`.

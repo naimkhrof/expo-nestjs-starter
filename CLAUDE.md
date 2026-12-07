@@ -28,7 +28,7 @@ Chaque information vit à un seul endroit ; on la réécrit à l'état nouveau, 
 - **Backlog, US, bugs, décisions, changements client** : GitHub Issues via `gh`, seule source. Une issue fermée ne se réécrit pas ; l'issue est mise à jour avant le code.
 - **Interface** : un seul document Claude Design (clé `Maquette` de `## Projet`).
 - **Sortie** : `apps/mobile/RELEASE.md`. **Licences** : `THIRD_PARTY.md`.
-- **Procédures** : skills `story`, `backlog`, `design` (plugin `workflow`) ; `generate` puis `nestjs-best-practices` (ressource CRUD de l'API) ; `turborepo`.
+- **Procédures** : skills `story`, `backlog`, `design` (plugin `workflow`) ; `generate` puis `nestjs-best-practices` (ressource CRUD de l’API).
 
 ## Routage (label → à charger)
 
