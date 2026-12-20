@@ -63,7 +63,7 @@ for (const f of claudeMds) {
 // Contrat entre le plugin et le CLAUDE.md racine : sections `## Projet` et `## Routage`.
 const CONTRACT_KEYS = [
   "Branche d'intégration",
-  'Référence produit',
+  'Discovery et backlog',
   'Maquette',
   'Vérifier',
   'Plateformes testées',
@@ -103,20 +103,6 @@ if (rootMd) {
     }
     const type = values.Type?.value.replace(/`/g, '');
     if (type && !['produit', 'client'].includes(type)) err(rootMd, values.Type.line, 'clé « Type » : `produit` ou `client` attendu');
-    const refProduit = values['Référence produit'];
-    const refPath = refProduit?.value.replace(/`/g, '').trim();
-    if (refPath && /^[\w./-]+\.md$/.test(refPath)) {
-      const target = join(ROOT, refPath);
-      if (!existsSync(target)) err(rootMd, refProduit.line, `Référence produit : fichier inexistant : ${refPath}`);
-      else if (refPath.split('/').pop() === 'PRODUCT.md') {
-        const pl = lines(target);
-        for (const title of ['Produit', 'Règles', 'Décisions']) {
-          if (!pl.some((x) => x.trim() === `## ${title}`)) err(target, 1, `section \`## ${title}\` manquante`);
-        }
-        const n = pl.at(-1) === '' ? pl.length - 1 : pl.length;
-        if (n > 150) err(target, 1, `PRODUCT.md trop long (${n} lignes, max 150)`);
-      }
-    }
   }
   const routage = section('Routage');
   if (!routage) err(rootMd, 1, 'section `## Routage` manquante');

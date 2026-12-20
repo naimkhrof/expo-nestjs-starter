@@ -57,7 +57,7 @@ packages/ui/       @starter/ui : tokens de design et primitives partagées (Butt
 scripts/           Initialisation, environnements, sauvegarde de la base, smoke test
 .claude/           Réglages et règles à portée ; apps/api/.claude/skills : generate, nestjs-best-practices
 .github/           CI et modèles d’issues (US, bug)
-PRODUCT.md         Fiche produit d’une page
+openspec/          Specs, changes et schéma naim-flow (OpenSpec)
 ```
 
 `apps/mobile/RELEASE.md` est le modèle de la sortie sur les stores (checklist, captures, fiches, confidentialité, EAS) ; `apps/mobile/store/` accueille les fiches.
@@ -92,20 +92,23 @@ Pas de pull request : un push sur `main` lance la CI. Elle exécute les tests d�
 
 ## Méthode de travail avec Claude Code
 
-Les skills `story`, `backlog` et `design` viennent du plugin privé `workflow` du porteur (`workflow@naim-workflow`, activé dans `.claude/settings.json`) ; sans lui, le dépôt fonctionne mais sans ces procédures. Sur une nouvelle machine du porteur : `claude plugin marketplace add naimkhrof/naim-workflow` (dépôt privé), puis le plugin se charge seul dans le projet.
+Le skill `design` vient du plugin privé `workflow` du porteur (`workflow@naim-workflow`, activé dans `.claude/settings.json`) ; sur une nouvelle machine : `claude plugin marketplace add naimkhrof/naim-workflow` (dépôt privé). Les skills OpenSpec (`openspec-*`) sont dans `.claude/skills/` ; la CLI s'installe par Homebrew (`brew install openspec`).
 
 Inspirée des [bonnes pratiques Anthropic](https://code.claude.com/docs/en/best-practices) : chaque information vit à un seul endroit.
 
 | Quoi | Où |
 | --- | --- |
-| Vision, cible, hors périmètre, lien maquette | `PRODUCT.md`, une page |
-| US, bugs, priorités, kanban | GitHub Issues (+ un GitHub Project en vue Board si besoin) |
-| Spec d’une fonctionnalité | Le corps de son issue, écrit après l’interview de Claude |
-| Vérité durable | Code, tests, migrations, Swagger |
+| Vision, cible, objectif mesurable, décisions | `Product Context.md` (Obsidian) |
+| Entretiens, recherches, besoins, hypothèses | `Discovery.base` (Obsidian) |
+| Epics, stories, priorités | `Backlog.base` (Obsidian) |
+| Comportement attendu, conception, tâches | OpenSpec : un change par story (`openspec/changes/`), specs en vigueur dans `openspec/specs/` |
+| Vérité durable | Specs, code, tests, migrations, Swagger |
 
-1. **Démarrer** : `/backlog` avec ton analyse des besoins. Claude rédige `PRODUCT.md`, propose les epics et US (fondations : modèle de données et API d’abord) et ne les crée qu’après ton accord. Puis la démo dans Claude Design, et le cahier des charges client généré depuis `PRODUCT.md` et les issues, à faire signer.
-2. **Développer** : `/story 12`. Claude lit l’issue, t’interviewe, met l’issue à jour, propose un plan backend → API → écrans, puis code, teste, fusionne dans `main` et pousse (commit `Closes #12`).
-3. **Changer d’avis** : on modifie l’issue avant le code ; une issue fermée ne se réécrit pas, on en ouvre une nouvelle qui la référence.
+1. **Comprendre** : chaque entretien, recherche ou observation devient une note Discovery ; Claude en tire besoins et hypothèses.
+2. **Décider** : un besoin retenu devient une story dans le Backlog, liée à ses sources, avec ses critères d'acceptation, statut `prête`.
+3. **Spécifier** : `/openspec-propose` crée le change de la story (proposal avec la section Story, specs, design, tasks) ; tu le valides.
+4. **Développer** : `/openspec-apply-change` code tâche par tâche, jusqu'au groupe Vérification, fusionne dans `main` et pousse.
+5. **Clôturer** : `/openspec-archive-change` met à jour `openspec/specs/` et passe la story à `livrée`.
 
 ## Jeton Cloudflare du back-office
 

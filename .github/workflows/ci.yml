@@ -7,7 +7,7 @@ on:
       - '**/*.md'
       - '**/CLAUDE.md'
       - '**/.claude/**'
-      - '.github/ISSUE_TEMPLATE/**'
+      - 'openspec/**'
       - LICENSE
   workflow_dispatch:
 permissions:

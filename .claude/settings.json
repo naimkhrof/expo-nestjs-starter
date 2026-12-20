@@ -18,10 +18,7 @@
       "Bash(git pull --ff-only:*)",
       "Bash(git branch -d:*)",
       "Bash(git push origin main)",
-      "Bash(gh issue view:*)",
-      "Bash(gh issue list:*)",
-      "Bash(gh issue edit:*)",
-      "Bash(gh issue comment:*)"
+      "Bash(openspec:*)"
     ],
     "deny": [
       "Read(./.env)",

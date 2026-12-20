@@ -1,0 +1,71 @@
+schema: naim-flow
+
+context: |
+  Language: fr
+  All artifacts must be written in fr.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Méthode : Discovery (pourquoi) → Backlog (quoi) → OpenSpec (comment).
+  - Discovery et Backlog vivent dans Obsidian, au chemin de la clé
+    « Discovery et backlog » de la section `## Projet` du CLAUDE.md racine :
+    `Product Context.md`, `Discovery/` (entretiens, recherches, besoins,
+    hypothèses) et `Backlog/` (epics, stories ; propriétés `statut`,
+    `priorité`, `version`, `besoins`, `change`).
+  - Une story `prête` = un change OpenSpec. Le change cite la story ; la story
+    porte le nom du change.
+  - Les autres sources du projet sont les clés de `## Projet` du CLAUDE.md
+    (maquette, langues, plateformes, vérification).
+  - Rien d'inventé : une règle métier, un texte ou un chiffre absent des
+    sources est une question à Naïm, jamais une hypothèse cachée.
+skillsScope: project
+
+rules:
+  proposal:
+    - Une seule story par change ; la section Story renvoie à sa note Obsidian et aux besoins Discovery qui la justifient
+    - Why reprend le besoin de la story, sans le réécrire
+    - 400 mots au plus
+  specs:
+    - Chaque requirement découle d'un critère d'acceptation de la story ; les scénarios WHEN/THEN les rendent testables
+    - Une règle absente de la story ou des sources devient une question, pas un requirement
+  design:
+    - Seulement si un choix technique non trivial existe ; sinon un design.md de quelques lignes qui le dit
+    - IA dans le code - fournisseur en configuration (baseURL, clé, modèle), SDK openai ou Vercel AI SDK, jamais de SDK propre à un fournisseur
+    - Tout écran renvoie à sa planche Claude Design
+  tasks:
+    - Tâches de 2 h au plus, dans l'ordre modèle de données, API et tests, puis écrans
+    - Garder le groupe final Vérification du gabarit
+
+operations:
+  apply:
+    guidance:
+      - Conventional Commits en français, un commit par groupe de tâches
+      - Fusion par git merge dans la branche d'intégration (clé du CLAUDE.md), jamais de pull request ; un seul push en fin de session
+      - Aucun code sans appelant ajouté pour plus tard
+  archive:
+    guidance:
+      - Synchroniser les specs avant d'archiver
+      - Résumer ce qui a été livré et les écarts restants, chacun avec sa destination
+
+lifecycle:
+  actions:
+    lier-story:
+      title: Lier le change à sa story
+      instructions: |
+        Avant de créer le change, ouvrir la note de la story dans le Backlog
+        Obsidian (chemin : clé « Discovery et backlog » du CLAUDE.md). Si elle
+        n'existe pas ou n'a pas le statut `prête`, s'arrêter et le dire à Naïm.
+        Sinon, écrire le nom du change dans sa propriété `change` et passer son
+        statut à `en cours`.
+    cloturer-story:
+      title: Clôturer la story
+      instructions: |
+        Après l'archivage, dans la note de la story du Backlog Obsidian : statut
+        `livrée`, propriété `change` = nom du dossier archivé. Les écarts notés
+        à l'archivage deviennent des stories `idée` ou des notes Discovery.
+  triggers:
+    - on: change.create.before
+      action: lier-story
+      mode: suggest
+    - on: change.archive.completed
+      action: cloturer-story
+      mode: auto
