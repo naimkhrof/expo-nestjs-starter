@@ -2,9 +2,9 @@
 
 ## Story
 
-<!-- Lien Obsidian vers la note de la story du Backlog (statut `prête`), puis les notes Discovery (besoins, preuves) qui la justifient. Une story par change. -->
-- Story : [[<titre de la story>]]
-- Besoins : [[<besoin>]]
+<!-- Lien vers la story (statut `prête`), là où vit le backlog (clé « Discovery et backlog » du CLAUDE.md : note Obsidian, ou issue GitHub pour un projet pas encore migré), puis les besoins Discovery qui la justifient. Une story par change. -->
+- Story : <lien>
+- Besoins : <liens>
 
 ## Why
 

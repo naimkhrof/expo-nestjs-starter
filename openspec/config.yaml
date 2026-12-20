@@ -6,11 +6,12 @@ context: |
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
   Méthode : Discovery (pourquoi) → Backlog (quoi) → OpenSpec (comment).
-  - Discovery et Backlog vivent dans Obsidian, au chemin de la clé
-    « Discovery et backlog » de la section `## Projet` du CLAUDE.md racine :
+  - Discovery et Backlog : là où le dit la clé « Discovery et backlog » de la
+    section `## Projet` du CLAUDE.md racine. Par défaut Obsidian :
     `Product Context.md`, `Discovery/` (entretiens, recherches, besoins,
     hypothèses) et `Backlog/` (epics, stories ; propriétés `statut`,
-    `priorité`, `version`, `besoins`, `change`).
+    `priorité`, `version`, `besoins`, `change`). Un projet pas encore migré
+    garde ses stories en GitHub Issues.
   - Une story `prête` = un change OpenSpec. Le change cite la story ; la story
     porte le nom du change.
   - Les autres sources du projet sont les clés de `## Projet` du CLAUDE.md
@@ -51,17 +52,20 @@ lifecycle:
     lier-story:
       title: Lier le change à sa story
       instructions: |
-        Avant de créer le change, ouvrir la note de la story dans le Backlog
-        Obsidian (chemin : clé « Discovery et backlog » du CLAUDE.md). Si elle
-        n'existe pas ou n'a pas le statut `prête`, s'arrêter et le dire à Naïm.
-        Sinon, écrire le nom du change dans sa propriété `change` et passer son
-        statut à `en cours`.
+        Avant de créer le change, ouvrir la story là où vit le backlog (clé
+        « Discovery et backlog » du CLAUDE.md). Note Obsidian : si elle
+        n'existe pas ou n'a pas le statut `prête`, s'arrêter et le dire à Naïm ;
+        sinon, écrire le nom du change dans sa propriété `change` et passer son
+        statut à `en cours`. Issue GitHub : vérifier qu'elle est ouverte et
+        commenter le nom du change.
     cloturer-story:
       title: Clôturer la story
       instructions: |
-        Après l'archivage, dans la note de la story du Backlog Obsidian : statut
-        `livrée`, propriété `change` = nom du dossier archivé. Les écarts notés
-        à l'archivage deviennent des stories `idée` ou des notes Discovery.
+        Après l'archivage, dans la story : note Obsidian, statut `livrée` et
+        propriété `change` = nom du dossier archivé ; issue GitHub, commentaire
+        du dossier archivé (la fermeture se fait par le commit `Closes #n`).
+        Les écarts notés à l'archivage deviennent des stories `idée` ou des
+        notes Discovery.
   triggers:
     - on: change.create.before
       action: lier-story
