@@ -74,3 +74,7 @@ Un projet issu du starter est en général privé (quota : clé `Quota CI` de `#
 - MMKV/Nitro exigent un development build : Expo Go ne fonctionne pas.
 - Jest : `forceExit` est dans chaque config, y compris pour un `jest <chemin>` lancé à la main ; c'est une soupape, un handle ouvert se corrige à la source (`--detectOpenHandles`, fermeture dans `afterAll`). Un test qui attend jusqu'à son `testTimeout` est cassé, pas un délai à allonger. Sous Claude Code, Jest 30 passe en rapport agent (échecs et résumé seulement) : un silence n'est pas un blocage ; lancer les suites longues en arrière-plan.
 - Cloudflare, Railway et Expo : MCP `cloudflare`, `railway`, `expo` du projet (`.mcp.json`, OAuth, chargés à la demande), jamais le tableau de bord. Les clés d'accès (R2, jetons d'API) se créent à la main.
+
+## graphify
+
+Graphe du code dans `graphify-out/` (local, non versionné, AST sans LLM, reconstruit par les hooks git). S'il existe, l'interroger avant de chercher dans le code, et le dire aux sous-agents : `graphify query "<question>"`, `def`, `callers`, `outline <fichier>`, `affected` ; détail dans le skill `graphify`. Après une modification non committée : `graphify update .`.
