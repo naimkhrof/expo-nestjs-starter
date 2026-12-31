@@ -1,6 +1,6 @@
 # Expo + NestJS Starter
 
-Starter réutilisable : **Expo SDK 58 / React Native 0.88 / React 19.3**, Expo Router, Uniwind/Tailwind, composants Obytes, back-office Expo web, NestJS 11, TypeORM/PostgreSQL, pnpm et Turborepo.
+Starter réutilisable : **Expo SDK 58 / React Native 0.88 / React 19.3**, Expo Router, Uniwind/Tailwind, composants Obytes, app web Vite/React/TanStack, NestJS 11, TypeORM/PostgreSQL, pnpm et Turborepo.
 
 ## Créer une application
 
@@ -31,11 +31,11 @@ Ce premier build compile et installe le dev client avec MMKV/Nitro, puis démarr
 ## Services et mobile
 
 - API : http://localhost:3001 ; Swagger : http://localhost:3001/docs (fermé quand `NODE_ENV=production`).
-- Back-office : `pnpm dev:backoffice`, http://localhost:8090. Connexion avec un compte `admin` de l’API (après `pnpm db:seed` : `admin@example.com`, mot de passe `secret`). L’origine est déjà dans `APP_CORS_ORIGINS` de l’exemple d’environnement de l’API.
+- App web : `pnpm dev:web`, http://localhost:8090. Connexion avec un compte `admin` de l’API (après `pnpm db:seed` : `admin@example.com`, mot de passe `secret`). L’origine est déjà dans `APP_CORS_ORIGINS` de l’exemple d’environnement de l’API.
 - Metro : port 8081. `pnpm dev:api` et `pnpm dev:mobile` démarrent séparément les apps.
-- `pnpm dev` (`scripts/dev.mjs`) arrête les anciens lancements du dépôt, démarre Docker et Postgres, et prend le port suivant quand un autre projet tient le sien (Postgres, API, back-office, Metro) ; l'API reçoit le port de la base et l'origine du back-office. Metro (`apps/mobile/scripts/start.mjs`) refait seul prebuild et `expo run:ios` quand l'empreinte native (`@expo/fingerprint`) a changé depuis le dernier build, quand `ios/` manque ou que l'app n'est pas sur le simulateur démarré ; `pnpm ios` force le build.
+- `pnpm dev` (`scripts/dev.mjs`) arrête les anciens lancements du dépôt, démarre Docker et Postgres, et prend le port suivant quand un autre projet tient le sien (Postgres, API, web, Metro) ; l'API reçoit le port de la base et l'origine de l'app web. Metro (`apps/mobile/scripts/start.mjs`) refait seul prebuild et `expo run:ios` quand l'empreinte native (`@expo/fingerprint`) a changé depuis le dernier build, quand `ios/` manque ou que l'app n'est pas sur le simulateur démarré ; `pnpm ios` force le build.
 - `pnpm ios` / `pnpm android` créent le development build local, avec Xcode / Android Studio. **MMKV et Nitro nécessitent un development build** : les commandes mobiles `dev` et `start` ciblent explicitement le dev client.
-- `pnpm web` lance la cible web. `EXPO_PUBLIC_API_URL` reste `http://localhost:3001` : en dev, l’app remplace `localhost` par l’adresse du Mac qui sert Metro (téléphone physique sur le même Wi-Fi, émulateur Android) ; une URL distante n’est jamais modifiée.
+- `pnpm --filter @starter/mobile web` ouvre l'app mobile dans un navigateur. `EXPO_PUBLIC_API_URL` reste `http://localhost:3001` : en dev, l’app remplace `localhost` par l’adresse du Mac qui sert Metro (téléphone physique sur le même Wi-Fi, émulateur Android) ; une URL distante n’est jamais modifiée.
 - `pnpm mail:up` lance l’inbox SMTP facultative sur http://localhost:1080 pour les emails du boilerplate.
 - `pnpm db:down` arrête les conteneurs sans supprimer le volume. Chaque projet Compose utilise son nom propre ; ne pas réutiliser le volume d’une autre application.
 
@@ -52,10 +52,10 @@ Après une modification des dépendances ou de la configuration native, `pnpm de
 ```text
 apps/mobile/       Expo Router, composants UI, stockage MMKV, i18n, Axios/Query ; importe les tokens de design
 apps/api/          NestJS, auth, fichiers, Swagger, TypeORM, limite de débit et générateurs Hygen
-apps/backoffice/   Expo web seul (port 8090) : connexion admin et liste des utilisateurs de l’API
-packages/ui/       @starter/ui : tokens de design et primitives partagées (Button, Input, Text), livrés en sources
+apps/web/          SPA Vite + React (port 8090) : connexion admin et liste des utilisateurs ; client de l’API généré depuis Swagger
+packages/ui/       @starter/ui : palettes communes, tokens et primitives du mobile (Button, Input, Text), livrés en sources
 scripts/           Initialisation, environnements, sauvegarde de la base, smoke test
-.claude/           Réglages et règles à portée ; apps/api/.claude/skills : generate, nestjs-best-practices
+.claude/           Réglages et règles à portée ; skills par app : api-module et nestjs-best-practices (api), web-page et shadcn (web), mobile-screen (mobile)
 .github/           CI et modèles d’issues (US, bug)
 openspec/          Specs, changes et schéma naim-flow (OpenSpec)
 ```
@@ -64,15 +64,13 @@ openspec/          Specs, changes et schéma naim-flow (OpenSpec)
 
 L’API se règle par variables (`apps/api/.env.example`) : `APP_PUBLIC_SIGNUP=false` ferme l’inscription et la connexion sociale (404), `APP_THROTTLE_LIMIT` / `APP_THROTTLE_TTL_MS` fixent la limite de débit, `APP_TRUST_PROXY` le nombre de mandataires de confiance.
 
-Les scripts d’installation interactifs upstream retirés du projet source ne sont pas réintroduits. Les générateurs Brocoders restent disponibles, avec PostgreSQL comme choix par défaut :
+Les scripts d’installation interactifs upstream retirés du projet source ne sont pas réintroduits. Un module de l’API (table, service, routes) part d’un squelette, à compléter selon le skill `api-module` :
 
 ```sh
-pnpm --filter @starter/api generate:resource:relational --name Example
+pnpm --filter @starter/api new:module --name Example --fields "name:string,note:string?"
 pnpm --filter @starter/api migration:generate src/database/migrations/AddExample
 pnpm db:migrate
 ```
-
-Les variantes MongoDB upstream restent du code de référence ; leur présence ne configure aucun service MongoDB.
 
 ## Vérifier
 
@@ -88,7 +86,7 @@ pnpm expo:doctor
 
 Sauvegarde de la base de développement : `pnpm db:backup` (fichier compressé dans `~/<slug>-backups`, ou `DB_BACKUP_DIR`), `pnpm db:backup:verify <fichier>` (restaure dans une base jetable et compare le nombre de lignes de chaque table) et `pnpm db:restore <fichier> --force`.
 
-Pas de pull request : un push sur `main` lance la CI. Elle exécute les tests d’initialisation, les contrôles des apps, le build, les migrations, `pnpm test:db`, puis un smoke test de l’API et Swagger ; elle détecte aussi ce qui a changé depuis le dernier run vert de `main` (sorties `mobile`, `backoffice`, `api`, à brancher sur un déploiement) et peut se lancer à la main (`workflow_dispatch`). `pnpm build` compile NestJS et exporte les bundles iOS/Android ; il ne compile pas les binaires natifs. Les e2e upstream demandent leurs propres fixtures/services et ne sont pas inclus dans `pnpm test`.
+Pas de pull request : un push sur `main` lance la CI. Elle exécute les tests d’initialisation, les contrôles des apps, le build, les migrations, `pnpm test:db`, puis un smoke test de l’API et Swagger ; elle détecte aussi ce qui a changé depuis le dernier run vert de `main` (sorties `mobile`, `web`, `api`, à brancher sur un déploiement) et peut se lancer à la main (`workflow_dispatch`). `pnpm build` compile NestJS, l'app web et exporte les bundles iOS/Android ; il ne compile pas les binaires natifs. Les e2e upstream demandent leurs propres fixtures/services et ne sont pas inclus dans `pnpm test`.
 
 ## Méthode de travail avec Claude Code
 
@@ -110,13 +108,13 @@ Inspirée des [bonnes pratiques Anthropic](https://code.claude.com/docs/en/best-
 4. **Développer** : `/openspec-apply-change` code tâche par tâche, jusqu'au groupe Vérification, fusionne dans `main` et pousse.
 5. **Clôturer** : `/openspec-archive-change` met à jour `openspec/specs/` et passe la story à `livrée`.
 
-## Jeton Cloudflare du back-office
+## Jeton Cloudflare de l'app web
 
-Procédure ponctuelle, à faire à la main, une fois par app. Dans Cloudflare › My Profile › API Tokens, créer un jeton avec le modèle « Edit Cloudflare Workers », nommé `GitHub CI <domaine>` ; Account Resources = le compte de l'app, Zone Resources = la zone du domaine. Le coller soi-même : `gh secret set CLOUDFLARE_API_TOKEN --repo <owner>/<repo>`. La CI lit aussi les variables `CLOUDFLARE_ACCOUNT_ID` et `BACKOFFICE_API_URL`.
+Procédure ponctuelle, à faire à la main, une fois par app. Dans Cloudflare › My Profile › API Tokens, créer un jeton avec le modèle « Edit Cloudflare Workers », nommé `GitHub CI <domaine>` ; Account Resources = le compte de l'app, Zone Resources = la zone du domaine. Le coller soi-même : `gh secret set CLOUDFLARE_API_TOKEN --repo <owner>/<repo>`. La CI lit aussi les variables `CLOUDFLARE_ACCOUNT_ID` et `WEB_API_URL`.
 
 ## IA et EAS
 
-Aucun chat ni fournisseur IA n’est livré. Les clés serveur ne doivent jamais entrer dans `EXPO_PUBLIC_*`.
+Aucun chat ni fournisseur IA n’est livré. Les clés serveur ne doivent jamais entrer dans `EXPO_PUBLIC_*` ni `VITE_*`.
 
 Pour EAS, lier votre propre projet depuis `apps/mobile` avec `eas init`, puis configurer vos secrets et profils. Aucun identifiant EAS tiers, signature de distribution ou projet Expo existant n’est lié. Les builds cloud, soumissions et OTA restent des actions distinctes.
 

@@ -2,10 +2,9 @@
 
 ## Architecture
 
-- **Ressource exposée en CRUD HTTP** : skill `generate` (variante `relational`), puis `nestjs-best-practices`.
-  - Les templates Hygen restent dans `apps/api` (`.hygen/`, `.hygen.js`) ; ne pas copier le skill ici.
-  - Conserver les modules, domaines, repositories, persistences et mappers de Brocoders.
-  - Pas d'entité inutile pour un endpoint sans persistence.
+- **Nouveau module, table ou champ** : skill `api-module`, puis `nestjs-best-practices`. Une entité, un repository, un service, une réponse écrite champ par champ.
+- `auth`, `users`, `session` et `files` gardent la structure Brocoders (domaine, mapper, repository abstrait) ; ne pas l'étendre aux nouveaux modules.
+- Pas d'entité inutile pour un endpoint sans persistence.
 - Un exemple `POST(Request)` destiné à Next.js ou Expo se traduit vers NestJS, avec le routage et la validation existants. Les controllers HTTP restent ici.
 
 ## Base et migrations
@@ -16,15 +15,16 @@
 
 ## Sécurité et configuration
 
-- Limite de débit globale (`@nestjs/throttler`, `app.module.ts`) : `APP_THROTTLE_LIMIT`, `APP_THROTTLE_TTL_MS`. Une route sensible la resserre avec `@Throttle`.
+- Limite de débit globale (`@nestjs/throttler`, `app.module.ts`) : `APP_THROTTLE_LIMIT`, `APP_THROTTLE_TTL_MS`. Une route sensible la resserre avec `@Throttle`. Connexion et mot de passe oublié : `@LimitPerAccount`, 10 essais par minute pour un même e-mail et une même adresse.
+- **Session** (`src/auth/session-cookies.ts`) : jetons dans la réponse pour le mobile ; en cookies `HttpOnly` pour le web, qui envoie `X-Session-Mode: cookie`. Ne jamais lire un cookie sans cet en-tête (CSRF).
 - Derrière un mandataire (hébergeur), régler `APP_TRUST_PROXY` : sans lui, tous les clients comptent sous une seule adresse.
 - `APP_PUBLIC_SIGNUP=false` : l'inscription par e-mail et les connexions sociales répondent 404 (`PublicSignupGuard`).
 - Swagger (`/docs`) n'est pas servi quand `NODE_ENV=production`.
-- Un nouveau front (`apps/backoffice`, web) ajoute son origine à `APP_CORS_ORIGINS`.
+- Tout front web (`apps/web`) a son origine dans `APP_CORS_ORIGINS`.
 
 ## Tests
 
-- **Unitaires** : `pnpm test`. **E2e** : `test/**/*.e2e-spec.ts`, API lancée à part.
+- **Unitaires** : `pnpm test`. **E2e** : `pnpm test:e2e` (`test/**/*.e2e-spec.ts`), base remplie (`pnpm db:seed`), `pnpm mail:up` et API lancées à part ; la CI les joue.
 - **Base** : `pnpm test:db` (`test/db/*.db-spec.ts`) sur une base jetable créée à côté de celle de travail, détruite à la fin. `migrations.db-spec.ts` monte puis descend toutes les migrations. Les contraintes SQL propres à l'app s'y testent aussi (`createTempDatabase`).
 
 ## Mise en ligne (Railway)

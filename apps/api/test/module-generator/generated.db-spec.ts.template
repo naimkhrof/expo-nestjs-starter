@@ -1,0 +1,194 @@
+// Copié par run.sh à côté des modules générés, dans une copie jetable de l'API.
+import {
+  ClassSerializerInterceptor,
+  INestApplication,
+  ValidationPipe,
+  VersioningType,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { JwtService } from '@nestjs/jwt';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { Test } from '@nestjs/testing';
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import request from 'supertest';
+import { DataSource } from 'typeorm';
+import validationOptions from '../../src/utils/validation-options';
+import { createTempDatabase } from './temp-database';
+
+const VISITS = '/site-visits';
+const UNKNOWN = '22222222-2222-4222-8222-222222222222';
+const START = '2027-01-02T03:04:05.000Z';
+const visit = { title: 't', seats: 2, active: false, startsAt: START };
+
+describe('Generated modules', () => {
+  let app: INestApplication;
+  let db: DataSource;
+  let drop: () => Promise<void>;
+  let token: string;
+
+  const call = (method: 'get' | 'post' | 'patch' | 'delete', path = VISITS) =>
+    request(app.getHttpServer())
+      [method](`/api/v1${path}`)
+      .set('Authorization', `Bearer ${token}`);
+  const add = async (extra = {}) => {
+    const response = await call('post').send({ ...visit, ...extra });
+    expect(response.status).toBe(201);
+    return response.body;
+  };
+
+  beforeAll(async () => {
+    const temp = await createTempDatabase();
+    db = temp.dataSource;
+    drop = temp.drop;
+    await db.synchronize();
+    process.env.DATABASE_URL = '';
+    process.env.DATABASE_NAME = db.options.database as string;
+    process.env.APP_THROTTLE_LIMIT = '10000';
+    const { AppModule } = await import('../../src/app.module');
+    const module = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = module.createNestApplication({ logger: false });
+    app.setGlobalPrefix('api');
+    app.enableVersioning({ type: VersioningType.URI });
+    app.useGlobalPipes(new ValidationPipe(validationOptions));
+    app.useGlobalInterceptors(
+      new ClassSerializerInterceptor(app.get(Reflector)),
+    );
+    await app.init();
+    token = new JwtService().sign(
+      { id: 1, sessionId: 1 },
+      { secret: process.env.AUTH_JWT_SECRET, expiresIn: '5m' },
+    );
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await drop?.();
+  });
+
+  it('should require a session', async () => {
+    const anonymous = request(app.getHttpServer()).get(`/api/v1${VISITS}`);
+    expect((await anonymous).status).toBe(401);
+  });
+
+  it('should create and read back every field', async () => {
+    const full = {
+      ...visit,
+      note: 'n',
+      rank: 3,
+      billable: true,
+      endsAt: START,
+    };
+    const { id } = await add(full);
+    const { body } = await call('get', `${VISITS}/${id}`);
+    expect(body).toMatchObject(full);
+  });
+
+  it('should store omitted optional fields as null', async () => {
+    const empty = { note: null, rank: null, billable: null, endsAt: null };
+    expect(await add()).toMatchObject(empty);
+  });
+
+  it('should return only the fields of the response', async () => {
+    const { id } = await add();
+    await db.query('ALTER TABLE site_visit ADD COLUMN IF NOT EXISTS x text');
+    const { body } = await call('get', `${VISITS}/${id}`);
+    expect(Object.keys(body).sort()).toEqual(
+      [
+        ...['id', 'title', 'seats', 'active', 'startsAt', 'note', 'rank'],
+        ...['billable', 'endsAt', 'createdAt', 'updatedAt'],
+      ].sort(),
+    );
+  });
+
+  it('should ignore fields the client may not write', async () => {
+    const { id } = await add({ id: UNKNOWN, createdAt: START });
+    expect(id).not.toBe(UNKNOWN);
+    const { body } = await call('patch', `${VISITS}/${id}`).send({
+      id: UNKNOWN,
+      createdAt: START,
+      title: 'z',
+    });
+    expect(body).toMatchObject({ id, title: 'z' });
+    expect(body.createdAt).not.toBe(START);
+  });
+
+  it('should empty optional fields with null, dates included', async () => {
+    const { id } = await add({ note: 'n', endsAt: START });
+    const { body } = await call('patch', `${VISITS}/${id}`).send({
+      note: null,
+      endsAt: null,
+    });
+    expect(body).toMatchObject({ note: null, endsAt: null });
+  });
+
+  it('should keep the rest on a partial or empty update', async () => {
+    const { id } = await add({ note: 'n' });
+    const path = `${VISITS}/${id}`;
+    const partial = await call('patch', path).send({ title: 'y' });
+    expect(partial.body).toMatchObject({ ...visit, title: 'y', note: 'n' });
+    expect((await call('patch', path).send({})).status).toBe(200);
+  });
+
+  it('should refuse invalid values', async () => {
+    const { id } = await add();
+    for (const bad of [
+      { title: null },
+      { title: '' },
+      { startsAt: null },
+      { startsAt: 'x' },
+      { seats: '2' },
+      { seats: 1.5 },
+      { active: 'false' },
+    ]) {
+      const post = await call('post').send({ ...visit, ...bad });
+      const patch = await call('patch', `${VISITS}/${id}`).send(bad);
+      expect([bad, post.status, patch.status]).toEqual([bad, 422, 422]);
+    }
+    expect((await call('post').send({ title: 't' })).status).toBe(422);
+  });
+
+  it('should answer 404 or 400 on unknown ids, and delete once', async () => {
+    const path = `${VISITS}/${(await add()).id}`;
+    const unknown = `${VISITS}/${UNKNOWN}`;
+    expect((await call('get', unknown)).status).toBe(404);
+    expect((await call('patch', unknown).send({ title: 'x' })).status).toBe(
+      404,
+    );
+    expect((await call('get', `${VISITS}/x`)).status).toBe(400);
+    expect((await call('delete', path)).status).toBe(204);
+    expect((await call('delete', path)).status).toBe(404);
+  });
+
+  it('should paginate and refuse invalid pages', async () => {
+    await add();
+    await add();
+    const page = await call('get').query({ page: 2, limit: 1 });
+    expect(page.body).toMatchObject({ hasNextPage: true });
+    expect(page.body.data).toHaveLength(1);
+    expect((await call('get')).status).toBe(200);
+    for (const query of [{ page: 0 }, { limit: 51 }, { limit: 'x' }]) {
+      expect((await call('get').query(query)).status).toBe(422);
+    }
+  });
+
+  it('should serve a second module, plural included', async () => {
+    const { body } = await call('post', '/categories').send({ name: 'c' });
+    expect(body.name).toBe('c');
+  });
+
+  it('should describe the response in Swagger', () => {
+    const { components } = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().build(),
+    );
+    expect(components?.schemas?.SiteVisitResponse).toMatchObject({
+      properties: {
+        startsAt: { type: 'string', format: 'date-time' },
+        endsAt: { type: 'string', format: 'date-time', nullable: true },
+        billable: { type: 'boolean', nullable: true },
+      },
+    });
+  });
+});

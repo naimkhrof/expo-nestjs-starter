@@ -27,6 +27,6 @@ Puis redéployer l'API staging et poser son URL dans l'environnement EAS `previe
 
 **ATTENTION** : sur un projet Railway existant, toujours `railway config pull` d'abord et fusionner dans `railway.ts`. Sinon `apply` supprimerait tout ce qui n'y est pas décrit.
 
-Le back-office, lui, est sur Cloudflare Workers (`apps/backoffice/wrangler.jsonc`) ; les sauvegardes partent vers un bucket R2 (ou autre S3).
+L'app web, elle, est sur Cloudflare Workers (`apps/web/wrangler.jsonc`) ; les sauvegardes partent vers un bucket R2 (ou autre S3).
 
 Procédure complète : `apps/api/CLAUDE.md`, section « Mise en ligne (Railway) ».

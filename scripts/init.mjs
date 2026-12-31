@@ -57,18 +57,15 @@ try {
     }
   }
   await visit(root);
-  for (const rel of ['package.json', 'apps/mobile/package.json', 'apps/api/package.json', 'apps/backoffice/package.json', 'packages/ui/package.json']) {
+  for (const rel of ['package.json', 'apps/mobile/package.json', 'apps/api/package.json', 'apps/web/package.json', 'packages/ui/package.json']) {
     const filename = path.join(root, rel);
     const json = JSON.parse(edits.get(filename) ?? await readFile(filename, 'utf8'));
     json.name = rel === 'package.json' ? next.slug : `@${next.scope}/${rel.split('/')[1]}`;
     edits.set(filename, JSON.stringify(json, null, 2) + '\n');
   }
-  // Identité propre au back-office : identifiant Expo, clé de session et nom du Worker Cloudflare (même origine localhost:8090 d'un projet à l'autre).
-  for (const rel of ['apps/backoffice/app.json', 'apps/backoffice/src/lib/session.ts', 'apps/backoffice/wrangler.jsonc']) {
-    const filename = path.join(root, rel);
-    const text = edits.get(filename) ?? await readFile(filename, 'utf8');
-    edits.set(filename, text.replaceAll(`${previous.slug}-backoffice`, `${next.slug}-backoffice`));
-  }
+  // Nom du Worker Cloudflare ; l'app web lit le reste de son identité dans starter.config.json.
+  const wrangler = path.join(root, 'apps/web/wrangler.jsonc');
+  edits.set(wrangler, (await readFile(wrangler, 'utf8')).replace(`${previous.slug}-web`, `${next.slug}-web`));
   const compose = path.join(root, 'compose.yaml');
   edits.set(compose, (await readFile(compose, 'utf8')).replace(/^name: .+$/m, `name: ${next.slug}`));
   edits.set(path.join(root, 'starter.config.json'), JSON.stringify(next, null, 2) + '\n');

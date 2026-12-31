@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { FindOptionsWhere, Repository, In } from 'typeorm';
 import { UserEntity } from '../entities/user.entity';
+import { SessionEntity } from '../../../../../session/infrastructure/persistence/relational/entities/session.entity';
 import { NullableType } from '../../../../../utils/types/nullable.type';
 import { FilterUserDto, SortUserDto } from '../../../../dto/query-user.dto';
 import { User } from '../../../../domain/user';
@@ -118,6 +119,17 @@ export class UsersRelationalRepository implements UserRepository {
     );
 
     return UserMapper.toDomain(updatedEntity);
+  }
+
+  async resetPassword(id: User['id'], passwordHash: string): Promise<void> {
+    await this.usersRepository.manager.transaction(async (manager) => {
+      await manager.update(
+        UserEntity,
+        { id: Number(id) },
+        { password: passwordHash },
+      );
+      await manager.softDelete(SessionEntity, { user: { id: Number(id) } });
+    });
   }
 
   async remove(id: User['id']): Promise<void> {

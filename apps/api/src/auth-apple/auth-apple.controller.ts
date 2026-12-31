@@ -5,10 +5,12 @@ import {
   HttpStatus,
   Post,
   SerializeOptions,
+  UseInterceptors,
   UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { PublicSignupGuard } from '../auth/public-signup.guard';
+import { SessionCookiesInterceptor } from '../auth/session-cookies';
 import { AuthService } from '../auth/auth.service';
 import { AuthAppleService } from './auth-apple.service';
 import { AuthAppleLoginDto } from './dto/auth-apple-login.dto';
@@ -32,6 +34,7 @@ export class AuthAppleController {
     groups: ['me'],
   })
   @Post('login')
+  @UseInterceptors(SessionCookiesInterceptor)
   @UseGuards(PublicSignupGuard)
   @HttpCode(HttpStatus.OK)
   async login(@Body() loginDto: AuthAppleLoginDto): Promise<LoginResponseDto> {

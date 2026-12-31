@@ -75,7 +75,7 @@ export default defineRailway((ctx) => {
       API_PREFIX: "api",
       APP_FALLBACK_LANGUAGE: "en",
       APP_HEADER_LANGUAGE: "x-custom-lang",
-      // Staging : pas de back-office en ligne ; celui lancé en local peut viser cette API.
+      // Staging : pas d'app web en ligne ; celle lancée en local peut viser cette API.
       FRONTEND_DOMAIN: prod ? "" : "http://localhost:8081",
       BACKEND_DOMAIN: prod ? "" : "https://${{RAILWAY_PUBLIC_DOMAIN}}",
       APP_CORS_ORIGINS: prod ? "" : "http://localhost:8081",

@@ -14,7 +14,8 @@
       "env": [
         "EXPO_PUBLIC_*",
         "APP_BUILD_ONLY_VAR",
-        "EAS_PROJECT_ID"
+        "EAS_PROJECT_ID",
+        "VITE_*"
       ],
       "dependsOn": [
         "^build"
@@ -22,7 +23,7 @@
       "passThroughEnv": [
         "APP_PORT",
         "APP_CORS_ORIGINS",
-        "BACKOFFICE_PORT",
+        "WEB_PORT",
         "DATABASE_PORT",
         "METRO_PORT"
       ]
@@ -38,7 +39,8 @@
       "env": [
         "EXPO_PUBLIC_*",
         "APP_BUILD_ONLY_VAR",
-        "EAS_PROJECT_ID"
+        "EAS_PROJECT_ID",
+        "VITE_*"
       ]
     },
     "lint": {

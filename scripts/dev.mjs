@@ -8,7 +8,7 @@ if (!['all', 'api'].includes(mode)) throw new Error(`Mode inconnu : ${mode} (all
 
 checkNode();
 await (mode === 'all'
-  ? stopStale('', /turbo run dev|nest\.js start|expo(\/bin\/cli)? start|scripts\/(dev|start)\.mjs/)
+  ? stopStale('', /turbo run dev|nest\.js start|expo(\/bin\/cli)? start|vite --port|scripts\/(dev|start)\.mjs/)
   : stopStale('apps/api', /nest\.js start|scripts\/dev\.mjs/));
 const databasePort = await ensurePostgres();
 
@@ -17,13 +17,16 @@ const env = { ...process.env, DATABASE_PORT: String(databasePort) };
 const wantedApi = Number(process.env.APP_PORT ?? api.APP_PORT ?? 3001);
 const apiPort = await claimPort('API', wantedApi);
 env.APP_PORT = String(apiPort);
-if (apiPort !== wantedApi) env.EXPO_PUBLIC_API_URL = `http://localhost:${apiPort}`;
+if (apiPort !== wantedApi) {
+  env.EXPO_PUBLIC_API_URL = `http://localhost:${apiPort}`;
+  env.VITE_API_URL = env.EXPO_PUBLIC_API_URL;
+}
 
 if (mode === 'all') {
-  const backofficePort = await claimPort('Éditeur', Number(process.env.BACKOFFICE_PORT ?? 8090));
-  env.BACKOFFICE_PORT = String(backofficePort);
+  const webPort = await claimPort('Web', Number(process.env.WEB_PORT ?? 8090));
+  env.WEB_PORT = String(webPort);
   const origins = (process.env.APP_CORS_ORIGINS ?? api.APP_CORS_ORIGINS ?? '').split(',').filter(Boolean);
-  const origin = `http://localhost:${backofficePort}`;
+  const origin = `http://localhost:${webPort}`;
   env.APP_CORS_ORIGINS = [...new Set([...origins, origin])].join(',');
 }
 

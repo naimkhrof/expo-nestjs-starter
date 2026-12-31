@@ -1,6 +1,6 @@
 ---
 name: nestjs-best-practices
-description: "NestJS 11 implementation, tests and review in apps/api: controllers, services, DTO validation, guards, authentication, TypeORM queries and errors. Preserve Brocoders architecture; use generate first for new persisted resources or domain properties."
+description: "NestJS 11 implementation, tests and review in apps/api: controllers, services, DTO validation, guards, authentication, TypeORM queries and errors. For a new module, table or field, use api-module first."
 license: MIT
 metadata:
   author: Kadajett
@@ -11,7 +11,7 @@ metadata:
 
 ## Project integration
 
-Scope: apps/api. Preserve Brocoders feature modules, domain models, persistence abstractions, mappers, DTOs and URI versioning under /api/v1. For a new persisted resource or domain property, read ../generate/SKILL.md first; its generator workflow owns scaffolding. Database is PostgreSQL/TypeORM; do not add MongoDB, Prisma, queues, microservices or extra architecture just because a generic example uses them. Read only rules relevant to the requested change.
+Scope: apps/api. Keep feature modules, DTOs and URI versioning under /api/v1. For a new module, table or field, read ../api-module/SKILL.md first: its structure wins over the generic examples below. Database is PostgreSQL/TypeORM; do not add MongoDB, Prisma, queues, microservices or extra architecture just because a generic example uses them. Read only rules relevant to the requested change.
 
 Source: [kadajett/agent-nestjs-skills](https://github.com/kadajett/agent-nestjs-skills/tree/3986e0cede33958e000f959031cbee0cd83c2941/skills/nestjs-best-practices). Provenance and license: THIRD_PARTY.md.
 

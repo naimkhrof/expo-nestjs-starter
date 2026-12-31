@@ -2,7 +2,7 @@
 @import 'tailwindcss';
 @import 'uniwind';
 
-/* Tokens de design partagés avec le back-office. */
+/* Tokens de design. */
 @import '../../../packages/ui/src/tokens.css';
 
 /* Classes des primitives partagées (packages/ui). */

@@ -10,8 +10,11 @@ import {
   Patch,
   Delete,
   SerializeOptions,
+  UseInterceptors,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { LimitPerAccount } from './account-throttle';
+import { SessionCookiesInterceptor } from './session-cookies';
 import { PublicSignupGuard } from './public-signup.guard';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { AuthEmailLoginDto } from './dto/auth-email-login.dto';
@@ -41,6 +44,8 @@ export class AuthController {
     groups: ['me'],
   })
   @Post('email/login')
+  @LimitPerAccount()
+  @UseInterceptors(SessionCookiesInterceptor)
   @ApiOkResponse({
     type: LoginResponseDto,
   })
@@ -73,6 +78,7 @@ export class AuthController {
   }
 
   @Post('forgot/password')
+  @LimitPerAccount()
   @HttpCode(HttpStatus.NO_CONTENT)
   async forgotPassword(
     @Body() forgotPasswordDto: AuthForgotPasswordDto,
@@ -113,6 +119,7 @@ export class AuthController {
     groups: ['me'],
   })
   @Post('refresh')
+  @UseInterceptors(SessionCookiesInterceptor)
   @UseGuards(AuthGuard('jwt-refresh'))
   @HttpCode(HttpStatus.OK)
   public refresh(
@@ -126,6 +133,7 @@ export class AuthController {
 
   @ApiBearerAuth()
   @Post('logout')
+  @UseInterceptors(SessionCookiesInterceptor)
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.NO_CONTENT)
   public async logout(

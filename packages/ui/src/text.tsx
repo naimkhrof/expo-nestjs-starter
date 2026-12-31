@@ -8,8 +8,7 @@ export type TextBaseProps = {
 } & TextProps;
 
 /**
- * Texte de base, sans traduction : l'app mobile y ajoute sa prop `tx`, le
- * back-office écrit ses textes lui-même.
+ * Texte de base, sans traduction : l'app mobile y ajoute sa prop `tx`.
  */
 export function Text({
   className = '',

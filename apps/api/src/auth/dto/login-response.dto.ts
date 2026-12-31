@@ -1,12 +1,13 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { User } from '../../users/domain/user';
 
 export class LoginResponseDto {
-  @ApiProperty()
-  token: string;
+  /** Jetons absents en mode cookie (voir session-cookies.ts). */
+  @ApiPropertyOptional()
+  token?: string;
 
-  @ApiProperty()
-  refreshToken: string;
+  @ApiPropertyOptional()
+  refreshToken?: string;
 
   @ApiProperty()
   tokenExpires: number;

@@ -410,13 +410,7 @@ export class AuthService {
       });
     }
 
-    user.password = password;
-
-    await this.sessionService.deleteByUserId({
-      userId: user.id,
-    });
-
-    await this.usersService.update(user.id, user);
+    await this.usersService.resetPassword(user.id, password);
   }
 
   async me(userJwtPayload: JwtPayloadType): Promise<NullableType<User>> {

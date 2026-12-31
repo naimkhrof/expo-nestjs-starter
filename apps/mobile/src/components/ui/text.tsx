@@ -7,7 +7,7 @@ import { translate } from '@/lib/i18n';
 
 type Props = { tx?: TxKeyPath } & TextBaseProps;
 
-/** Le texte partagé avec le back-office (`packages/ui`), plus la traduction de l'app. */
+/** Le texte de `packages/ui`, plus la traduction de l'app. */
 export function Text({ tx, children, ...props }: Props) {
   return <BaseText {...props}>{tx ? translate(tx) : children}</BaseText>;
 }

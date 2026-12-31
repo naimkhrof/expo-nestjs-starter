@@ -1,2 +1,2 @@
-// Primitive partagée avec le back-office : elle vit dans `packages/ui`.
+// La primitive vit dans `packages/ui`.
 export * from '@starter/ui/input';

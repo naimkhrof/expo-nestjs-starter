@@ -62,4 +62,27 @@ export default [
       ],
     },
   },
+  {
+    // Requêtes, SQL et transactions vivent dans les repositories (skill api-module).
+    files: ['src/**/*.service.ts', 'src/**/*.controller.ts'],
+    ignores: ['src/database/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@nestjs/typeorm',
+              message: 'Passer par le repository du module.',
+            },
+            {
+              name: 'typeorm',
+              importNames: ['DataSource', 'EntityManager', 'Repository'],
+              message: 'Passer par le repository du module.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];

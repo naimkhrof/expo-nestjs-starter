@@ -20,5 +20,3 @@ apps/mobile/android/
 *.keystore
 .claude/settings.local.json
 
-# Graphe de code local (graphify)
-graphify-out/

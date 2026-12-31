@@ -1,0 +1,13 @@
+# Correctifs de sécurité seulement, regroupés en une seule pull request.
+# Limite à 0 : pas de mise à jour de confort ; les correctifs de sécurité ne comptent pas dedans.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      securite:
+        applies-to: security-updates
+        patterns: ['*']

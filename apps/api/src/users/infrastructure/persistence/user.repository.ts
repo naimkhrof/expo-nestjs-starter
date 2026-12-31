@@ -36,5 +36,8 @@ export abstract class UserRepository {
     payload: DeepPartial<User>,
   ): Promise<User | null>;
 
+  /** Mot de passe déjà haché ; les sessions se ferment dans la même transaction. */
+  abstract resetPassword(id: User['id'], passwordHash: string): Promise<void>;
+
   abstract remove(id: User['id']): Promise<void>;
 }

@@ -5,10 +5,12 @@ import {
   HttpStatus,
   Post,
   SerializeOptions,
+  UseInterceptors,
   UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { PublicSignupGuard } from '../auth/public-signup.guard';
+import { SessionCookiesInterceptor } from '../auth/session-cookies';
 import { AuthService } from '../auth/auth.service';
 import { AuthFacebookService } from './auth-facebook.service';
 import { AuthFacebookLoginDto } from './dto/auth-facebook-login.dto';
@@ -32,6 +34,7 @@ export class AuthFacebookController {
     groups: ['me'],
   })
   @Post('login')
+  @UseInterceptors(SessionCookiesInterceptor)
   @UseGuards(PublicSignupGuard)
   @HttpCode(HttpStatus.OK)
   async login(

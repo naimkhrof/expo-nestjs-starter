@@ -37,6 +37,8 @@ async function bootstrap() {
   });
   app.enableCors({
     origin: corsOrigins.includes('*') ? '*' : corsOrigins,
+    // Cookies de session du web ; le navigateur les refuse avec `*`.
+    credentials: true,
   });
 
   app.enableShutdownHooks();

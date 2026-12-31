@@ -169,6 +169,12 @@ export class UsersService {
     });
   }
 
+  /** Change le mot de passe et ferme toutes les sessions, ou ne fait rien. */
+  async resetPassword(id: User['id'], password: string): Promise<void> {
+    const hash = await bcrypt.hash(password, await bcrypt.genSalt());
+    await this.usersRepository.resetPassword(id, hash);
+  }
+
   async update(
     id: User['id'],
     updateUserDto: UpdateUserDto,
